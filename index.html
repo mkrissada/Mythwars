@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mythwars Command Center — Compendium, Roster, Titan &amp; Team Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #090c12;
+            --bg-surface: #121722;
+            --bg-card: #181f2e;
+            --bg-elevated: #1f293d;
+            --border-default: #2a364f;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+
+            --fire: #ff4757;
+            --nature: #2ed573;
+            --ice: #1e90ff;
+            --dark: #a55eea;
+            --holy: #ffa502;
+            --gold: #f1c40f;
+
+            --fire-glow: rgba(255, 71, 87, 0.35);
+            --nature-glow: rgba(46, 213, 115, 0.35);
+            --ice-glow: rgba(30, 144, 255, 0.35);
+            --dark-glow: rgba(165, 94, 234, 0.35);
+            --holy-glow: rgba(255, 165, 2, 0.35);
+            --gold-glow: rgba(241, 196, 15, 0.45);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        /* Header & Main Navigation */
+        .site-header {
+            background: radial-gradient(circle at 50% -20%, #1e293b 0%, #090c12 85%);
+            border-bottom: 1px solid var(--border-default);
+            padding: 22px 20px 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+        .brand-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.1rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #f1c40f, #ff4757, #1e90ff, #2ed573);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand-subtitle {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        /* 4-Tab Navigation Bar */
+        .main-nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+            max-width: 1380px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .nav-tab-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-default);
+            border-bottom: none;
+            color: var(--text-muted);
+            padding: 12px 22px;
+            border-radius: 12px 12px 0 0;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .nav-tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.07);
+        }
+        .nav-tab-btn.active {
+            background: var(--bg-surface);
+            color: #fff;
+            border-color: #3b82f6;
+            box-shadow: 0 -4px 16px rgba(59, 130, 246, 0.2);
+        }
+        .nav-tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #3b82f6, #f1c40f);
+        }
+        .tab-count-pill {
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+        }
+        .nav-tab-btn.active .tab-count-pill {
+            background: #3b82f6;
+            color: #fff;
+        }
+
+        /* Tab Panels */
+        .tab-panel {
+            display: none;
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 22px 20px;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Banner / Context Bar */
+        .layer-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 0.85rem;
+        }
+        .layer-banner.public-layer {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            color: #93c5fd;
+        }
+        .layer-banner.private-layer {
+            background: rgba(241, 196, 15, 0.08);
+            border: 1px solid rgba(241, 196, 15, 0.35);
+            color: #fde047;
+        }
+
+        /* Controls & Filters */
+        .control-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+            background: var(--bg-surface);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-default);
+        }
+        .control-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            color: var(--text-muted);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .filter-btn:hover {
+            color: #fff;
+            border-color: #4b5563;
+        }
+        .filter-btn.active {
+            background: #2563eb;
+            color: #fff;
+            border-color: #3b82f6;
+        }
+        .search-wrap {
+            flex: 1;
+            min-width: 220px;
+            position: relative;
+        }
+        .search-input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            padding: 9px 34px 9px 36px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.88rem;
+            outline: none;
+        }
+        .search-input:focus { border-color: #3b82f6; }
+        .search-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+        .search-clear-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px;
+            height: 22px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .search-clear-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+        }
+        .search-wrap.has-value .search-clear-btn {
+            display: flex;
+        }
+        .filter-select {
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            outline: none;
+            cursor: pointer;
+        }
+        .counter-badge {
+            margin-left: auto;
+            color: var(--text-muted);
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        /* Hero Cards Grid */
+        .hero-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+            gap: 16px;
+        }
+        .myth-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            position: relative;
+        }
+        .myth-card:hover {
+            transform: translateY(-4px);
+            border-color: #4b5563;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+        .myth-card.fire-card:hover { border-color: var(--fire); box-shadow: 0 8px 24px var(--fire-glow); }
+        .myth-card.nature-card:hover { border-color: var(--nature); box-shadow: 0 8px 24px var(--nature-glow); }
+        .myth-card.ice-card:hover { border-color: var(--ice); box-shadow: 0 8px 24px var(--ice-glow); }
+        .myth-card.dark-card:hover { border-color: var(--dark); box-shadow: 0 8px 24px var(--dark-glow); }
+        .myth-card.holy-card:hover { border-color: var(--holy); box-shadow: 0 8px 24px var(--holy-glow); }
+
+        .card-top {
+            position: relative;
+            height: 195px;
+            background: #10141d;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            transition: transform 0.3s;
+        }
+        .myth-card:hover .card-thumb { transform: scale(1.04); }
+        .card-thumb-placeholder {
+            font-size: 3.2rem;
+            opacity: 0.4;
+        }
+        .card-elm-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(10, 13, 19, 0.8);
+            border: 1px solid rgba(255,255,255,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+        .card-ss-badge {
+            position: absolute;
+            top: 10px;
+            left: 46px;
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 6px;
+            z-index: 4;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+        }
+        .card-top-right-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #f8fafc;
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .card-speed-badge {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: rgba(10, 13, 19, 0.88);
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .speed-vfast { color: #ff6b81; border-color: rgba(255,107,129,0.4); }
+        .speed-fast { color: #ffa502; border-color: rgba(255,165,2,0.4); }
+        .speed-avg { color: #2ed573; border-color: rgba(46,213,115,0.4); }
+        .speed-slow { color: #70a1ff; border-color: rgba(112,161,255,0.4); }
+        .speed-vslow { color: #a55eea; border-color: rgba(165,94,234,0.4); }
+        .card-review-badge {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(46, 213, 115, 0.55);
+            color: #4ade80;
+        }
+        .modal-deep-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: rgba(59, 130, 246, 0.16);
+            border: 1px solid rgba(59, 130, 246, 0.45);
+            color: #93c5fd;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.15s;
+        }
+        .modal-deep-link-btn:hover {
+            background: rgba(59, 130, 246, 0.28);
+            color: #fff;
+        }
+
+        .card-body {
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+        }
+        .card-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .card-title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .card-meta-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: 4px;
+            font-size: 0.72rem;
+        }
+        .card-power-tag { color: #f1c40f; font-weight: 700; }
+        .card-class-tag { color: #cbd5e1; }
+        .role-tags-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 4px;
+        }
+        .role-tag {
+            font-size: 0.64rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(59, 130, 246, 0.14);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        /* Roster Specific Badges & Table */
+        .roster-stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .roster-stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-default);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+        .roster-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .roster-stat-val {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #fff;
+            margin-top: 2px;
+        }
+        .roster-badge-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .r-pill {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .r-pill-now { background: rgba(241, 196, 15, 0.16); color: #f1c40f; border: 1px solid rgba(241, 196, 15, 0.4); }
+        .r-pill-evo { background: rgba(165, 94, 234, 0.18); color: #d8b4fe; border: 1px solid rgba(165, 94, 234, 0.4); }
+        .r-pill-evo4 { background: rgba(249, 115, 22, 0.25); color: #fdba74; border: 1px solid #f97316; }
+        .r-pill-lv85 { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; }
+        .r-pill-status { background: rgba(46, 213, 115, 0.15); color: #4ade80; border: 1px solid rgba(46, 213, 115, 0.35); }
+
+        .roster-table-wrap {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-default);
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+        .roster-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+        .roster-table th {
+            background: #1a2234;
+            color: #cbd5e1;
+            padding: 12px 14px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-default);
+        }
+        .roster-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .roster-table tr:hover {
+            background: rgba(255,255,255,0.04);
+            cursor: pointer;
+        }
+
+        /* Shared Panel Box */
+        .panel-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-default);
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .panel-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+        /* Tab 3: Titan Command Center */
+        .titan-selector-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .titan-pick-card {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-default);
+            border-radius: 10px;
+            padding: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.16s ease;
+            position: relative;
+        }
+        .titan-pick-card:hover {
+            border-color: #60a5fa;
+            transform: translateY(-2px);
+            background: var(--bg-elevated);
+        }
+        .titan-pick-card.active {
+            border-color: #f1c40f;
+            background: rgba(241, 196, 15, 0.1);
+            box-shadow: 0 4px 16px rgba(241, 196, 15, 0.2);
+        }
+        .titan-pick-thumb {
+            width: 52px;
+            height: 52px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid rgba(255,255,255,0.18);
+            flex-shrink: 0;
+            background: #0d111a;
+        }
+        .titan-pick-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.65rem;
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            flex-shrink: 0;
+        }
+        .titan-profile-card {
+            margin-top: 14px;
+            background: linear-gradient(135deg, rgba(24, 31, 46, 0.96), rgba(15, 20, 32, 0.98));
+            border: 1px solid var(--border-default);
+            border-radius: 12px;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+        @media (max-width: 820px) {
+            .titan-profile-card { grid-template-columns: 1fr; }
+        }
+        .titan-portrait-box {
+            width: 100%;
+            height: 165px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #0b0f17;
+            border: 2px solid var(--border-default);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .titan-portrait-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .titan-skill-callout {
+            margin-top: 10px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(241, 196, 15, 0.35);
+            border-radius: 9px;
+            padding: 11px 14px;
+        }
+        .war-team-tab.lowhp-tab {
+            border-color: rgba(244, 63, 94, 0.55);
+            color: #fda4af;
+        }
+        .war-team-tab.lowhp-tab.active {
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            color: #fff;
+            border-color: #fb7185;
+        }
+        .titan-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 640px) {
+            .titan-form-grid { grid-template-columns: 1fr; }
+        }
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .form-field label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+        .form-textarea {
+            width: 100%;
+            min-height: 78px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 8px;
+            padding: 9px 12px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.85rem;
+            resize: vertical;
+            outline: none;
+        }
+        .form-textarea:focus { border-color: #3b82f6; }
+        .sub-mapper-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .sub-mapper-row {
+            display: grid;
+            grid-template-columns: 220px 28px 1fr;
+            gap: 10px;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 9px;
+            padding: 9px 12px;
+        }
+        @media (max-width: 760px) {
+            .sub-mapper-row { grid-template-columns: 1fr; }
+        }
+        .sub-mapper-row.owned-match { border-left: 3px solid #2ed573; }
+        .sub-mapper-row.missing-sub { border-left: 3px solid #f59e0b; }
+        .highscore-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(241, 196, 15, 0.35);
+            border-radius: 9px;
+            padding: 9px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* Tab 4: Team Builder (Raid & War) */
+        .mode-switch-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .mode-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-default);
+            color: var(--text-muted);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .mode-btn.active {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            color: #fff;
+            border-color: #60a5fa;
+        }
+        .war-builder-layout {
+            display: grid;
+            grid-template-columns: 1fr 370px;
+            gap: 20px;
+        }
+        @media (max-width: 1050px) {
+            .war-builder-layout { grid-template-columns: 1fr; }
+        }
+        .team-slots-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+        @media (max-width: 700px) {
+            .team-slots-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .hero-slot-card {
+            background: var(--bg-card);
+            border: 1.5px dashed var(--border-default);
+            border-radius: 10px;
+            min-height: 185px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.15s;
+        }
+        .hero-slot-card:hover {
+            border-color: #60a5fa;
+            background: rgba(59, 130, 246, 0.06);
+        }
+        .hero-slot-card.filled {
+            border-style: solid;
+            border-color: #3b82f6;
+            justify-content: flex-start;
+        }
+        .slot-thumb {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #f1c40f;
+            margin-top: 4px;
+        }
+        .slot-remove-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: rgba(239, 68, 68, 0.85);
+            color: #fff;
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.72rem;
+            cursor: pointer;
+        }
+        .war-team-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .war-team-tab {
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .war-team-tab.active {
+            background: #f1c40f;
+            color: #000;
+            border-color: #f1c40f;
+        }
+        .war-team-tab.reserve-tab {
+            border-color: rgba(165, 94, 234, 0.45);
+            color: #d8b4fe;
+        }
+        .war-team-tab.reserve-tab.active {
+            background: #9333ea;
+            color: #fff;
+            border-color: #c084fc;
+        }
+        .war-tabs-group-label {
+            width: 100%;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .team-meta-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 9px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-default);
+            border-radius: 9px;
+            align-items: center;
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 10px;
+            border-radius: 6px;
+            background: var(--bg-card);
+            margin-bottom: 6px;
+            font-size: 0.82rem;
+        }
+        .check-item.ok { border-left: 3px solid #2ed573; }
+        .check-item.missing { border-left: 3px solid #64748b; color: var(--text-muted); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-default);
+            border-radius: 16px;
+            max-width: 720px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+        }
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            background: rgba(255,255,255,0.08);
+            border: none;
+            color: #fff;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .modal-variant-tabs {
+            display: flex;
+            background: #0d111a;
+            border-bottom: 1px solid var(--border-default);
+            padding: 10px 18px 0;
+            gap: 8px;
+        }
+        .variant-tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            border-bottom: none;
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 8px 8px 0 0;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+        .variant-tab-btn.active {
+            background: var(--bg-surface);
+            color: #fff;
+            border-color: var(--border-default);
+        }
+        .modal-header {
+            padding: 22px;
+            display: flex;
+            gap: 18px;
+            border-bottom: 1px solid var(--border-default);
+        }
+        .modal-thumb {
+            width: 115px;
+            height: 115px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--border-default);
+        }
+        .modal-thumb-placeholder {
+            width: 115px;
+            height: 115px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            background: var(--bg-card);
+        }
+        .modal-header-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+        }
+        .modal-hero-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+        .modal-badges {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .modal-badge {
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-weight: 600;
+        }
+        .modal-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .skill-box {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-default);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        .skill-box-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffa502;
+            margin-bottom: 10px;
+        }
+        .skill-desc-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .skill-desc-list li {
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+            padding-left: 16px;
+            position: relative;
+        }
+        .skill-desc-list li::before {
+            content: "◆";
+            position: absolute;
+            left: 0;
+            color: #ffa502;
+            font-size: 0.68rem;
+            top: 3px;
+        }
+        .skill-desc-list li.skill-charge-heading {
+            padding-left: 0;
+            margin-top: 6px;
+            padding-bottom: 3px;
+            border-bottom: 1px solid rgba(96, 165, 250, 0.45);
+            color: #93c5fd;
+            font-weight: 700;
+        }
+        .skill-desc-list li.skill-charge-heading:first-child {
+            margin-top: 0;
+        }
+        .skill-desc-list li.no-bullet {
+            padding-left: 0;
+        }
+        .skill-desc-list li.no-bullet::before {
+            display: none;
+        }
+        .skill-desc-list li.skill-charge-heading::before {
+            content: none;
+        }
+
+        /* Visual Hero Picker Modal */
+        .picker-modal-card {
+            max-width: 920px;
+            display: flex;
+            flex-direction: column;
+            max-height: 88vh;
+        }
+        .picker-header {
+            padding: 18px 22px 14px;
+            border-bottom: 1px solid var(--border-default);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #101521;
+            border-radius: 16px 16px 0 0;
+        }
+        .picker-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #fff;
+            padding-right: 36px;
+        }
+        .picker-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .picker-body {
+            padding: 16px 20px 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .picker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+            gap: 12px;
+        }
+        .picker-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+            position: relative;
+        }
+        .picker-item:hover {
+            transform: translateY(-3px);
+            border-color: #60a5fa;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+        .picker-item.is-used {
+            opacity: 0.5;
+        }
+        .picker-item.is-fatigue {
+            border-color: rgba(239, 68, 68, 0.65);
+        }
+        .picker-thumb-wrap {
+            position: relative;
+            height: 112px;
+            background: #0d111a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .picker-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+        }
+        .picker-elm-badge {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(10, 13, 19, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .picker-top-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(15, 23, 42, 0.9);
+            color: #f1c40f;
+            font-size: 0.64rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 5px;
+            border: 1px solid rgba(241, 196, 15, 0.35);
+        }
+        .picker-speed-badge {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: rgba(10, 13, 19, 0.9);
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .picker-info {
+            padding: 8px 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .picker-name {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .picker-sub {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .modal-badge.clickable {
+            cursor: pointer;
+            transition: transform 0.12s ease, filter 0.15s ease;
+        }
+        .modal-badge.clickable:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.18);
+        }
+        .back-to-top-btn {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 900;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(96, 165, 250, 0.45);
+            background: rgba(24, 31, 46, 0.9);
+            backdrop-filter: blur(8px);
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+        .back-to-top-btn.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .back-to-top-btn:hover {
+            background: #2563eb;
+            border-color: #60a5fa;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header & 4-Tab Navigation -->
+    <header class="site-header">
+        <h1 class="brand-title">MYTHWARS COMMAND CENTER</h1>
+        <p class="brand-subtitle">ระบบฐานข้อมูลสกิลพื้นฐาน • คลังฮีโร่ปัจจุบัน • ข้อมูลไททัน &amp; จัดทีมตี 3 ทีม • วิเคราะห์ทีม Raid &amp; War</p>
+
+        <nav class="main-nav-tabs">
+            <button class="nav-tab-btn active" onclick="switchMainTab('tab-compendium', this)">
+                📚 1. สารานุกรมฮีโร่ (ข้อมูลพื้นฐาน)
+                <span class="tab-count-pill" id="navCountCompendium">536</span>
+            </button>
+            <button class="nav-tab-btn" onclick="switchMainTab('tab-roster', this)">
+                👑 2. คลังฮีโร่ปัจจุบัน (แท็บ Heroes)
+                <span class="tab-count-pill" id="navCountRoster">263</span>
+            </button>
+            <button class="nav-tab-btn" id="navTabBtnTitan" onclick="switchMainTab('tab-titan', this)">
+                🐉 3. ไททัน
+                <span class="tab-count-pill" id="navCountTitans">5</span>
+            </button>
+            <button class="nav-tab-btn" onclick="switchMainTab('tab-teambuilder', this)">
+                ⚔️ 4. วิเคราะห์และจัดทีม (Raid &amp; War)
+            </button>
+        </nav>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- TAB 1: PUBLIC BASE COMPENDIUM (PURE BASE SKILLS & STATS)          -->
+    <!-- ================================================================= -->
+    <section id="tab-compendium" class="tab-panel active">
+        <div class="layer-banner public-layer">
+            <div>
+                🌐 <b>ฐานข้อมูลที่ 1: สารานุกรมพื้นฐาน (Base Compendium)</b> — แสดงความสามารถและสกิลพื้นฐานของฮีโร่ทุกตัวในเกม (ไม่มีข้อมูลส่วนตัวหรือพลังปัจจุบันของไอดีปน) ใช้ค้นหาฮีโร่ที่ยังไม่มี วิเคราะห์สกิลทีมศัตรู หรือแชร์เป็นสาธารณะให้เพื่อนดูได้
+            </div>
+        </div>
+
+        <div class="control-bar">
+            <div class="control-row" id="compElementBtns">
+                <button class="filter-btn active" data-elm="all">🌟 ทุกธาตุ (All)</button>
+                <button class="filter-btn" data-elm="Fire">🔥 Fire</button>
+                <button class="filter-btn" data-elm="Nature">🌿 Nature</button>
+                <button class="filter-btn" data-elm="Ice">❄️ Ice</button>
+                <button class="filter-btn" data-elm="Dark">🌑 Dark</button>
+                <button class="filter-btn" data-elm="Holy">✨ Holy</button>
+                <button class="filter-btn" data-elm="hotm">⚡ HotM</button>
+                <button class="filter-btn" data-elm="ss">🔄 มีร่าง Soul Swap</button>
+                <button class="filter-btn" data-elm="reviewed">📝 มีรีวิวเชิงลึก</button>
+            </div>
+            <div class="control-row">
+                <div class="search-wrap">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="compSearch" class="search-input" placeholder="ค้นหาชื่อฮีโร่, ชื่อสกิล, หรือคำในสกิล (เช่น minion, mana, reflect)...">
+                    <button type="button" class="search-clear-btn" aria-label="ล้างคำค้นหา" title="ล้างคำค้นหา">&times;</button>
+                </div>
+                <select id="compRoleSelect" class="filter-select">
+                    <option value="all">🎯 ทุกบทบาทสกิล (All Skill Roles)</option>
+                    <option value="Heal">💚 Heal (ฮีล/ฟื้นฟู HP)</option>
+                    <option value="Def Down">🛡️ Def Down (ลดเกราะปกติ)</option>
+                    <option value="EDD">🔥 Elemental Def Down (ลดเกราะธาตุ)</option>
+                    <option value="Atk Up">⚔️ Atk Up (เพิ่มพลังโจมตี)</option>
+                    <option value="Dispel">✨ Dispel (ลบบัฟศัตรู/ลบ Taunt)</option>
+                    <option value="Cleanse">💧 Cleanse (ล้างสถานะผิดปกติทีม)</option>
+                    <option value="Minion">🐾 Minion (เสก/ทำลายมินเนี่ยน)</option>
+                    <option value="Mana Control">🚫 Mana Control (ตัดมานา/ใบ้)</option>
+                </select>
+                <select id="compSpeedSelect" class="filter-select">
+                    <option value="all">⚡ ความเร็วมานา</option>
+                    <option value="Very Fast">Very Fast</option>
+                    <option value="Fast">Fast</option>
+                    <option value="Average">Average</option>
+                    <option value="Slow">Slow</option>
+                    <option value="Very Slow">Very Slow</option>
+                    <option value="Charge">Charge</option>
+                </select>
+                <select id="compClassSelect" class="filter-select">
+                    <option value="all">🛡️ ทุกคลาส (10 คลาสย่อย)</option>
+                    <option value="Cleric I">Cleric I</option>
+                    <option value="Cleric II">Cleric II</option>
+                    <option value="Fighter I">Fighter I</option>
+                    <option value="Fighter II">Fighter II</option>
+                    <option value="Paladin I">Paladin I</option>
+                    <option value="Paladin II">Paladin II</option>
+                    <option value="Ranger I">Ranger I</option>
+                    <option value="Ranger II">Ranger II</option>
+                    <option value="Wizard I">Wizard I</option>
+                    <option value="Wizard II">Wizard II</option>
+                </select>
+                <select id="compSortSelect" class="filter-select">
+                    <option value="recent">🕒 เรียง : ล่าสุด</option>
+                    <option value="random">🎲 เรียง: สุ่มลำดับ (Random)</option>
+                    <option value="name-asc">🔤 เรียง: ชื่อ (A ➔ Z)</option>
+                    <option value="power-desc">⚡ เรียง: Base Power (มาก ➔ น้อย)</option>
+                </select>
+                <button type="button" id="btnReshuffleComp" class="filter-btn" style="display:none; padding:7px 12px;" title="สุ่มลำดับใหม่">🎲 สุ่มใหม่</button>
+                <div id="compCounter" class="counter-badge">530 Heroes</div>
+            </div>
+        </div>
+
+        <div id="compCardsGrid" class="hero-cards-grid"></div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: MY ROSTER (CURRENT POWER FROM 'Heroes' SHEET)              -->
+    <!-- ================================================================= -->
+    <section id="tab-roster" class="tab-panel">
+        <div class="layer-banner private-layer">
+            <div>
+                👑 <b>ฐานข้อมูลที่ 2: คลังฮีโร่และพลังปัจจุบันของฉัน (แท็บ Heroes)</b> — แสดงฮีโร่แต่ละตัวแยกตาม ID จริงในไอดี (เช่น <code>F512 Dante (1)</code> และ <code>F519 Dante (2)</code> แยกคนละใบ) พร้อมพลังปัจจุบัน (Now Power), เลเวล, Talent, Evolve 0–4 และ Status
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button class="filter-btn active" id="btnViewCards" onclick="setRosterViewMode('cards')">🃏 มุมมองการ์ด</button>
+                <button class="filter-btn" id="btnViewTable" onclick="setRosterViewMode('table')">📋 มุมมองตาราง (Sheet)</button>
+            </div>
+        </div>
+
+        <div id="rosterSummaryStats" class="roster-stats-bar"></div>
+
+        <div class="control-bar">
+            <div class="control-row" id="rosterElementBtns">
+                <button class="filter-btn active" data-elm="all">🌟 ทุกธาตุในคลัง</button>
+                <button class="filter-btn" data-elm="Fire">🔥 Fire</button>
+                <button class="filter-btn" data-elm="Nature">🌿 Nature</button>
+                <button class="filter-btn" data-elm="Ice">❄️ Ice</button>
+                <button class="filter-btn" data-elm="Dark">🌑 Dark</button>
+                <button class="filter-btn" data-elm="Holy">✨ Holy</button>
+            </div>
+            <div class="control-row">
+                <div class="search-wrap">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="rosterSearch" class="search-input" placeholder="ค้นหา ID (เช่น F512), ชื่อฮีโร่ (เช่น Dante), คลาส...">
+                    <button type="button" class="search-clear-btn" aria-label="ล้างคำค้นหา" title="ล้างคำค้นหา">&times;</button>
+                </div>
+                <select id="rosterStatusSelect" class="filter-select">
+                    <option value="all">🏆 ทุก Status</option>
+                    <option value="Perfect">✨ Perfect</option>
+                    <option value="Full+">⚡ Full+</option>
+                    <option value="Full">🛡️ Full</option>
+                    <option value="Max+">🔥 Max+</option>
+                    <option value="Max">⚔️ Max</option>
+                    <option value="Top">🌟 Top</option>
+                </select>
+                <select id="rosterEvoSelect" class="filter-select">
+                    <option value="all">⭐ ทุกระดับ Evolve</option>
+                    <option value="4">🔥 Evo 4 (Mana Regen +5%)</option>
+                    <option value="3">⭐ Evo 3 (HP +10%)</option>
+                    <option value="2">⭐ Evo 2 (Def +5%)</option>
+                    <option value="1">⭐ Evo 1 (Atk +5%)</option>
+                    <option value="0">⚪ Evo 0</option>
+                </select>
+                <select id="rosterLbSelect" class="filter-select">
+                    <option value="all">🔼 ทุกระดับเลเวล / LB</option>
+                    <option value="85">🔥 Limit Break (Lv.85)</option>
+                    <option value="80">⚔️ ตันปกติ (Lv.80)</option>
+                    <option value="under80">🌱 กำลังปั้น (Lv. < 80)</option>
+                </select>
+                <select id="rosterClassSelect" class="filter-select">
+                    <option value="all">🛡️ ทุกคลาสย่อย (10 คลาส)</option>
+                    <option value="Cleric I">Cleric I</option>
+                    <option value="Cleric II">Cleric II</option>
+                    <option value="Fighter I">Fighter I</option>
+                    <option value="Fighter II">Fighter II</option>
+                    <option value="Paladin I">Paladin I</option>
+                    <option value="Paladin II">Paladin II</option>
+                    <option value="Ranger I">Ranger I</option>
+                    <option value="Ranger II">Ranger II</option>
+                    <option value="Wizard I">Wizard I</option>
+                    <option value="Wizard II">Wizard II</option>
+                </select>
+                <select id="rosterSortSelect" class="filter-select">
+                    <option value="power-desc">เรียง: พลังปัจจุบัน (มาก ➔ น้อย)</option>
+                    <option value="evo-desc">เรียง: Evolve (4 ➔ 0)</option>
+                    <option value="id-asc">เรียง: รหัส ID (ตามชีต)</option>
+                    <option value="name-asc">เรียง: ชื่อ (A ➔ Z)</option>
+                </select>
+                <div id="rosterCounter" class="counter-badge">263 รายการ</div>
+            </div>
+        </div>
+
+        <div id="rosterCardsContainer" class="hero-cards-grid"></div>
+        <div id="rosterTableContainer" class="roster-table-wrap" style="display:none;"></div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 3: TITAN COMMAND CENTER (CHARACTERISTICS, SPECIAL DB & 3 TEAMS)-->
+    <!-- ================================================================= -->
+    <section id="tab-titan" class="tab-panel">
+        <div class="layer-banner private-layer">
+            <div>
+                🐉 <b>ศูนย์บัญชาการตีไททัน (Titan Command Center)</b> — เลือกไททันพิเศษ (14★ / สกิลพิเศษ) จากคลังที่บันทึกไว้ หรือกำหนดไททันทั่วไปตามธาตุ + สีสะท้อน (ดีฟอลต์: ไม่สะท้อน) พร้อมจัดทีมตี <b>3 ทีม</b> (ไม่มีเงื่อนไขล็อกตัว — เลือกฮีโร่ซ้ำข้ามทีมได้ ทีม 3 ปกติใช้ตอนเลือดไททัน &lt; 50% เป็นเพียงหมายเหตุ)
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="filter-btn active" onclick="openTitanFormModal(null)">➕ บันทึกไททันพิเศษเพิ่ม</button>
+                <button type="button" class="filter-btn" onclick="exportSpecialTitansJson()" title="คัดลอกโค้ดข้อมูลไททันพิเศษสำหรับเก็บลงไฟล์ titans_db.js">📋 Export ข้อมูลไททัน</button>
+            </div>
+        </div>
+
+        <div class="war-builder-layout">
+            <!-- Left Column: Step 1 (Titan Target & Special DB) + Step 2 (3 Teams Builder) -->
+            <div style="display:flex; flex-direction:column; gap:18px;">
+                <!-- Step 1: Select Special Titan OR General Titan -->
+                <div class="panel-box" style="border-color: rgba(241, 196, 15, 0.4);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div class="panel-title" style="margin-bottom:0; color:#fde047;">
+                            🐉 1. ลักษณะไททันเป้าหมาย (เลือกไททันพิเศษที่บันทึกไว้ หรือใช้โหมดไททันทั่วไปตามธาตุ)
+                        </div>
+                        <select id="titanQuickSelectDropdown" class="filter-select" onchange="onTitanDropdownSelect(this.value)" style="min-width:230px;"></select>
+                    </div>
+
+                    <!-- Clickable Cards Strip: [General Titan] + [Saved Special Titans] -->
+                    <div id="specialTitanCardsStrip" class="titan-selector-strip"></div>
+
+                    <!-- Active Titan Detail / General Config Card -->
+                    <div id="activeTitanProfileContainer"></div>
+                </div>
+
+                <!-- Step 2: 3 Titan Attack Teams -->
+                <div class="panel-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                        <div class="panel-title" style="margin-bottom:0;">
+                            ⚔️ 2. จัดทีมตีไททัน 3 ทีม &amp; บันทึกสถิติคะแนนสูงสุด
+                        </div>
+                        <div style="display:flex; gap:7px; flex-wrap:wrap;" id="titanTeamActionBtns">
+                            <button type="button" class="filter-btn active" style="background:linear-gradient(135deg,#059669,#10b981); border-color:#34d399;" onclick="autoBuildAllThreeTitanTeamsAndSave()" title="วิเคราะห์คลังฮีโร่ทั้งหมดและจัดลงทั้ง 3 ทีมพร้อมบันทึกเก็บไว้ใช้งานทันที">
+                                🤖 จัดอัตโนมัติครบ 3 ทีม &amp; บันทึกไว้
+                            </button>
+                            <button type="button" class="filter-btn active" onclick="autoSuggestActiveTitanTeam()">
+                                ⚡ จัดเฉพาะทีมนี้
+                            </button>
+                            <button type="button" class="filter-btn" id="btnCopyTeam1To3" style="display:none; border-color:#fb7185; color:#fda4af;" onclick="copyTitanTeamToTeam3(0)">
+                                📋 ดึงทีม 1 มาปรับ
+                            </button>
+                            <button type="button" class="filter-btn" id="btnCopyTeam2To3" style="display:none; border-color:#fb7185; color:#fda4af;" onclick="copyTitanTeamToTeam3(1)">
+                                📋 ดึงทีม 2 มาปรับ
+                            </button>
+                            <button type="button" class="filter-btn" onclick="clearActiveTitanTeam()">🗑️ ล้างทีมนี้</button>
+                        </div>
+                    </div>
+
+                    <!-- 3 Team Tabs -->
+                    <div class="war-team-tabs" id="titanTeamTabsBar"></div>
+
+                    <!-- Team Name, Best Score & Strategy Note -->
+                    <div class="team-meta-bar">
+                        <span id="activeTitanTeamBadge" class="r-pill r-pill-now">⚔️ ทีม 1</span>
+                        <input type="text" id="activeTitanTeamNameInput" class="search-input" style="flex:1; min-width:150px; padding:6px 10px;" placeholder="ตั้งชื่อทีม (เช่น ทีม 1: กองบัฟไร้ดีบัฟ)...">
+                        <div style="display:flex; align-items:center; gap:5px; background:rgba(241,196,15,0.1); border:1px solid rgba(241,196,15,0.4); border-radius:8px; padding:3px 8px;">
+                            <span style="font-size:0.78rem; font-weight:700; color:#fde047; white-space:nowrap;">🏆 คะแนนสูงสุด:</span>
+                            <input type="number" id="activeTitanTeamBestScoreInput" min="0" step="1" class="search-input" style="width:118px; padding:4px 8px; background:transparent; border:none; color:#fde047; font-weight:800;" placeholder="เช่น 415768">
+                        </div>
+                        <button type="button" class="filter-btn" style="border-color:#f1c40f; color:#fde047; padding:6px 11px;" onclick="saveActiveTitanTeamToArchive()" title="บันทึกทีมที่ทดลองแล้วได้คะแนนดีเข้าคลังสถิติของไททันตัวนี้">
+                            🏆 บันทึกเข้าคลังแต้มสูง
+                        </button>
+                        <input type="text" id="activeTitanTeamNoteInput" class="search-input" style="width:100%; flex:1 1 100%; padding:6px 10px;" placeholder="โน้ตลำดับกดสกิล / ไอเทมที่ใช้จริง (เช่น เปิดขวดใหญ่ใส่ Nomi ➔ Trajan ➔ Takemikazuchi ➔ Odysseus)...">
+                    </div>
+
+                    <!-- Active Titan Team 5 Hero Slots -->
+                    <div class="team-slots-grid" id="myTitanTeamSlotsGrid"></div>
+
+                    <!-- Roster Table Picker -->
+                    <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-default);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div style="font-size:0.9rem; font-weight:700; color:#f1c40f;" id="titanPickerPromptTitle">
+                                👇 คลิกเลือกฮีโร่จากคลังด้านล่างเพื่อจัดลงทีมตีไททัน
+                            </div>
+                            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                                <select id="titanPickerElmFilter" class="filter-select" onchange="renderTitanRosterPicker()">
+                                    <option value="all">🌟 ทุกธาตุ</option>
+                                    <option value="Fire">🔥 Fire</option>
+                                    <option value="Nature">🌿 Nature</option>
+                                    <option value="Ice">❄️ Ice</option>
+                                    <option value="Dark">🌑 Dark</option>
+                                    <option value="Holy">✨ Holy</option>
+                                </select>
+                                <div class="search-wrap" style="flex:0 0 190px; min-width:190px;">
+                                    <input type="text" id="titanPickerSearch" class="search-input" style="padding:6px 30px 6px 10px;" placeholder="ค้นหาชื่อ เช่น Odysseus..." oninput="renderTitanRosterPicker()">
+                                    <button type="button" class="search-clear-btn" aria-label="ล้างคำค้นหา" title="ล้างคำค้นหา">&times;</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="titanRosterPickerList" class="roster-table-wrap" style="max-height: 320px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Reference Meta Team & Missing Hero Substitute Finder -->
+                <div class="panel-box" style="border-color: rgba(168, 85, 247, 0.45);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                        <div class="panel-title" style="margin-bottom:0; color:#d8b4fe;">
+                            🔄 3. ถอดรหัสทีมตัวอย่างคะแนนสูง &amp; หาตัวแทนจากฮีโร่ที่เรามี
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <select id="refTeamSelectDropdown" class="filter-select" onchange="onSelectReferenceTeam(this.value)" style="min-width:220px;"></select>
+                            <button type="button" class="filter-btn" onclick="createNewReferenceTeamDraft()">➕ จัดทีมตัวอย่างใหม่</button>
+                            <button type="button" class="filter-btn" id="btnDeleteRefTeam" style="display:none; border-color:#ef4444; color:#fca5a5;" onclick="deleteActiveReferenceTeam()">🗑️ ลบตัวอย่างนี้</button>
+                        </div>
+                    </div>
+
+                    <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+                        ใส่ทีมตัวอย่างที่เพื่อนหรืออันดับท็อปทำคะแนนได้สูง (เลือกได้ทุกตัวในเกมแม้เราไม่มีในคลัง) ระบบจะเช็กว่าตัวไหนเรามีอยู่แล้ว และตัวไหนที่เราไม่มี ระบบจะวิเคราะห์สกิลและคัด <b>"ตัวแทนที่ใกล้เคียงและได้แต้มดีที่สุดจากคลังของเรา"</b> มาจับคู่ให้ทันที!
+                    </div>
+
+                    <div class="team-meta-bar">
+                        <input type="text" id="refTeamTitleInput" class="search-input" style="flex:1.2; min-width:170px; padding:6px 10px;" placeholder="ชื่อทีมตัวอย่าง (เช่น ทีมท็อป JüngKi)...">
+                        <div style="display:flex; align-items:center; gap:5px; background:rgba(168,85,247,0.12); border:1px solid rgba(168,85,247,0.45); border-radius:8px; padding:3px 8px;">
+                            <span style="font-size:0.78rem; font-weight:700; color:#e9d5ff; white-space:nowrap;">🎯 คะแนนที่เขาทำได้:</span>
+                            <input type="number" id="refTeamScoreInput" min="0" step="1" class="search-input" style="width:115px; padding:4px 8px; background:transparent; border:none; color:#e9d5ff; font-weight:800;" placeholder="เช่น 849170">
+                        </div>
+                        <button type="button" class="filter-btn active" style="background:linear-gradient(135deg,#059669,#10b981); border-color:#34d399;" onclick="runRefAutoMatch()" title="จัดทีมจากฮีโร่ที่เรามีให้ใกล้เคียงทีมตัวอย่างที่สุด">
+                            🤖 จัดทีมจากฮีโร่ที่มี เทียบกับทีมตัวอย่าง
+                        </button>
+                        <button type="button" class="filter-btn active" style="background:#7e22ce; border-color:#a855f7;" onclick="saveActiveReferenceTeam()">
+                            💾 บันทึกทีมตัวอย่างนี้ไว้
+                        </button>
+                        <input type="text" id="refTeamNoteInput" class="search-input" style="width:100%; flex:1 1 100%; padding:6px 10px;" placeholder="โน้ตจังหวะเล่นของทีมตัวอย่าง (เช่น เปิด Nomi เอา Sumo Power + Peridot เอา Skill Crit)...">
+                    </div>
+
+                    <!-- 5 Reference Hero Slots (from full Compendium + Roster) -->
+                    <div class="team-slots-grid" id="refTeamSlotsGrid"></div>
+
+                    <!-- Slot-by-Slot Substitute Recommendations & Apply Bar -->
+                    <div id="refSubstituteResultBox" style="margin-top:14px;"></div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar: Titan Rule Checker, 3-Team Summary & Proven High-Score Archive -->
+            <div style="display:flex; flex-direction:column; gap:18px;">
+                <div class="panel-box">
+                    <div class="panel-title">🔍 วิเคราะห์ความเข้ากันกับไททัน (<span id="activeTitanTeamAnalyzeLabel">ทีม 1</span>)</div>
+                    <div id="titanSynergyReport"></div>
+                </div>
+
+                <div class="panel-box">
+                    <div class="panel-title">📋 สรุปทั้ง 3 ทีมที่จัดไว้ (พร้อมสถิติสูงสุด)</div>
+                    <div id="allThreeTitanTeamsOverview" style="display:flex; flex-direction:column; gap:8px; font-size:0.8rem;"></div>
+                </div>
+
+                <div class="panel-box" style="border-color: rgba(241, 196, 15, 0.4);">
+                    <div class="panel-title" style="color:#fde047;">🏆 คลังทีมไททัน (เรียงตามแต้ม • ผูกกับไททัน/ธาตุ/Myth)</div>
+                    <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:10px;">
+                        เก็บทีมที่ลองตีจริงพร้อมคะแนนสูงสุด ดูได้ว่าไททัน 14★ และแต่ละธาตุมีข้อมูลครบหรือยัง แก้ฮีโร่/คะแนนได้
+                        <div style="margin-top:6px;"><button type="button" class="filter-btn" style="border-color:#fde047; color:#fde047;" onclick="saveAllTitanTeamsToLibrary()">💾 บันทึกทั้ง 3 ทีมปัจจุบันลงคลัง</button></div>
+                    </div>
+                    <div id="mySavedHighScoreTeamsList" style="display:flex; flex-direction:column; gap:8px; font-size:0.8rem;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 4: TEAM BUILDER & SYNERGY ANALYZER (RAID & WAR 10 TEAMS)      -->
+    <!-- ================================================================= -->
+    <section id="tab-teambuilder" class="tab-panel">
+        <!-- WAR BUILDER VIEW -->
+        <div id="warBuilderSection" class="war-builder-layout">
+            <div style="display:flex; flex-direction:column; gap:18px;">
+                <!-- Step 1: Enemy Defense & Tank Counter -->
+                <div class="panel-box" style="border-color: rgba(255, 71, 87, 0.4);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div class="panel-title" style="margin-bottom:0; color:#ff6b81;">
+                            🎯 1. วิเคราะห์ทีมรับศัตรู (เลือกสีแทงค์ศัตรู หรือเลือกตัวละครศัตรูจากฐานข้อมูล 530 ตัว)
+                        </div>
+                        <button class="filter-btn" onclick="clearEnemyTeam()" style="font-size:0.76rem;">🗑️ ล้างทีมศัตรู</button>
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px;">
+                        <span style="font-size:0.85rem; color:var(--text-muted);">สีแทงค์ศัตรูที่ต้องการตี:</span>
+                        <button class="filter-btn active" data-tank="all" onclick="selectEnemyTankElement('all', this)">⚔️ ทีมทั่วไป</button>
+                        <button class="filter-btn" data-tank="Fire" onclick="selectEnemyTankElement('Fire', this)">🔥 แทงค์แดง</button>
+                        <button class="filter-btn" data-tank="Nature" onclick="selectEnemyTankElement('Nature', this)">🌿 แทงค์เขียว</button>
+                        <button class="filter-btn" data-tank="Ice" onclick="selectEnemyTankElement('Ice', this)">❄️ แทงค์ฟ้า</button>
+                        <button class="filter-btn" data-tank="Dark" onclick="selectEnemyTankElement('Dark', this)">🌑 แทงค์ม่วง</button>
+                        <button class="filter-btn" data-tank="Holy" onclick="selectEnemyTankElement('Holy', this)">✨ แทงค์เหลือง</button>
+                    </div>
+
+                    <!-- Optional 5 Enemy Hero Slots from Base Compendium -->
+                    <div class="team-slots-grid" id="enemyTeamSlotsGrid"></div>
+                    <div id="enemyThreatSummary" style="margin-top:10px; font-size:0.82rem; color:#fca5a5;"></div>
+                </div>
+
+                <!-- Step 2: Our 10 Raid & War Teams (6 Core + 4 Special Reserve) -->
+                <div class="panel-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                        <div class="panel-title" style="margin-bottom:0;">
+                            👑 2. จัดทีมบุก Raid &amp; War (6 ทีมหลักไม่ซ้ำ ID + 4 ทีมสำรองเฉพาะทาง)
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button class="filter-btn active" onclick="autoSuggest311ForActiveTeam()">
+                                ⚡ แนะนำจัด 3-1-1 ชนะทางแทงค์ลงทีมนี้
+                            </button>
+                            <button class="filter-btn" onclick="clearActiveWarTeam()">🗑️ ล้างทีมนี้</button>
+                        </div>
+                    </div>
+
+                    <div class="war-team-tabs" id="warTeamTabsBar"></div>
+
+                    <div class="team-meta-bar">
+                        <span id="activeWarTeamTypeBadge" class="r-pill r-pill-now">⚔️ ทีมหลัก</span>
+                        <input type="text" id="activeWarTeamNameInput" class="search-input" style="flex:1; min-width:160px; padding:6px 10px;" placeholder="ตั้งชื่อทีม (เช่น ทีม 1: ฟ้า 3-1-1 / สำรอง 7: กันสะท้อนไฟ)...">
+                        <input type="text" id="activeWarTeamNoteInput" class="search-input" style="flex:1.4; min-width:200px; padding:6px 10px;" placeholder="โน้ตเงื่อนไขใช้งาน (เช่น ใช้ตีทีมไม่มีตัวสะท้อนไฟ / เก็บไว้ชน Aengus)...">
+                    </div>
+
+                    <!-- Active War Team 5 Slots -->
+                    <div class="team-slots-grid" id="myWarTeamSlotsGrid"></div>
+
+                    <!-- Roster Picker for Active Slot -->
+                    <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-default);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div style="font-size:0.9rem; font-weight:700; color:#f1c40f;" id="pickerPromptTitle">
+                                👇 คลิกเลือกฮีโร่จากคลังด้านล่างเพื่อใส่ในทีม (แสดงเฉพาะตัวที่ยังว่าง หรือดูตัวที่ลงทีมอื่นไปแล้ว)
+                            </div>
+                            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                                <select id="warPickerElmFilter" class="filter-select" onchange="renderWarRosterPicker()">
+                                    <option value="all">🌟 ทุกธาตุ</option>
+                                    <option value="Fire">🔥 Fire</option>
+                                    <option value="Nature">🌿 Nature</option>
+                                    <option value="Ice">❄️ Ice</option>
+                                    <option value="Dark">🌑 Dark</option>
+                                    <option value="Holy">✨ Holy</option>
+                                </select>
+                                <div class="search-wrap" style="flex:0 0 190px; min-width:190px;">
+                                    <input type="text" id="warPickerSearch" class="search-input" style="padding:6px 30px 6px 10px;" placeholder="ค้นหาชื่อ เช่น Dante..." oninput="renderWarRosterPicker()">
+                                    <button type="button" class="search-clear-btn" aria-label="ล้างคำค้นหา" title="ล้างคำค้นหา">&times;</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="warRosterPickerList" class="roster-table-wrap" style="max-height: 310px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar: Team Synergy & Coverage Analyzer -->
+            <div style="display:flex; flex-direction:column; gap:18px;">
+                <div class="panel-box">
+                    <div class="panel-title">📊 วิเคราะห์ทีมบุกปัจจุบัน (<span id="activeTeamAnalyzeLabel">ทีม 1</span>)</div>
+                    <div id="warSynergyReport"></div>
+                </div>
+
+                <div class="panel-box">
+                    <div class="panel-title">📋 สรุปทั้ง 10 ทีม (ทีมหลัก 1–6 ใช้ไปแล้ว <span id="usedWarHeroesCount">0</span>/30 ตัว + สำรอง 4 ทีม)</div>
+                    <div id="allSixTeamsOverview" style="display:flex; flex-direction:column; gap:8px; font-size:0.8rem;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SPECIAL TITAN ADD / EDIT MODAL                                    -->
+    <!-- ================================================================= -->
+    <div id="titanFormModal" class="modal-overlay">
+        <div class="modal-card" style="max-width:680px;">
+            <button type="button" class="modal-close" onclick="closeTitanFormModal()">&times;</button>
+            <div class="modal-header" style="padding:18px 22px;">
+                <div class="modal-header-info">
+                    <h2 id="titanFormModalTitle" class="modal-hero-name" style="font-size:1.25rem;">🐉 บันทึกข้อมูลไททันพิเศษ</h2>
+                    <div style="color:var(--text-muted); font-size:0.82rem;">เมื่อบันทึกไว้แล้ว สามารถคลิกเลือกไททันตัวนี้มาวางแผนจัดทีม 3 ทีมได้ทันที</div>
+                </div>
+            </div>
+            <div class="modal-content" style="gap:14px;">
+                <input type="hidden" id="tfEditId" value="">
+                <div class="titan-form-grid">
+                    <div class="form-field">
+                        <label for="tfIs14Star">ระดับดาวไททัน</label>
+                        <select id="tfIs14Star" class="filter-select" onchange="onTitanFormStarToggle()">
+                            <option value="14">⭐ ไททัน 14 ดาว (บังคับระบุชื่อไททัน)</option>
+                            <option value="other">🛡️ ไททันต่ำกว่า 14 ดาว / พิเศษทั่วไป (ไม่บังคับชื่อ)</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="tfName" id="tfNameLabel">ชื่อไททัน <span style="color:#ff4757;">* (จำเป็นสำหรับ 14★)</span></label>
+                        <input type="text" id="tfName" class="search-input" style="padding:8px 12px;" placeholder="เช่น Behemoth, Nightmare, Golden Roc...">
+                    </div>
+                </div>
+
+                <div class="titan-form-grid">
+                    <div class="form-field">
+                        <label for="tfElement">ธาตุของไททัน (Element)</label>
+                        <select id="tfElement" class="filter-select">
+                            <option value="Fire">🔥 Fire (แพ้ทาง Ice ❄️)</option>
+                            <option value="Nature">🌿 Nature (แพ้ทาง Fire 🔥)</option>
+                            <option value="Ice">❄️ Ice (แพ้ทาง Nature 🌿)</option>
+                            <option value="Dark">🌑 Dark (แพ้ทาง Holy ✨)</option>
+                            <option value="Holy">✨ Holy (แพ้ทาง Dark 🌑)</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="tfReflect">สะท้อนธาตุสีใด (ดีฟอลต์ = ไม่สะท้อน)</label>
+                        <select id="tfReflect" class="filter-select">
+                            <option value="none" selected>🛡️ ไม่สะท้อน (ค่าเริ่มต้น)</option>
+                            <option value="Fire">🪞🔥 สะท้อน Fire (สีแดง)</option>
+                            <option value="Nature">🪞🌿 สะท้อน Nature (สีเขียว)</option>
+                            <option value="Ice">🪞❄️ สะท้อน Ice (สีฟ้า)</option>
+                            <option value="Dark">🪞🌑 สะท้อน Dark (สีม่วง)</option>
+                            <option value="Holy">🪞✨ สะท้อน Holy (สีเหลือง)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="titan-form-grid">
+                    <div class="form-field">
+                        <label for="tfSkillName">ชื่อสกิลพิเศษ (Special Skill)</label>
+                        <input type="text" id="tfSkillName" class="search-input" style="padding:8px 12px;" placeholder="เช่น Debuff Counter, Minion Enhancement...">
+                    </div>
+                    <div class="form-field">
+                        <label for="tfMechanicRule">รูปแบบกติกา (สำหรับช่วยตรวจเตือนทีมอัตโนมัติ)</label>
+                        <select id="tfMechanicRule" class="filter-select">
+                            <option value="standard">⚔️ ไททันทั่วไป (เน้นชนะทางธาตุ + ลดเกราะ + บัฟโจมตี)</option>
+                            <option value="debuff_counter">🚫 Debuff Counter (ห้ามแปะดีบัฟ / เน้นกองบัฟ +50% ต่อบัฟ)</option>
+                            <option value="minion_enhancement">🐾 Minion Enhancement (มินเนี่ยนแรง +500% / สกิลลด 80%)</option>
+                            <option value="first_skill_enhancement">💥 First Skill Enhancement (สกิลแรกของเทิร์นแรง +300%)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="tfSkillDesc">รายละเอียดสกิลพิเศษของไททัน</label>
+                    <textarea id="tfSkillDesc" class="form-textarea" placeholder="วางข้อความอธิบายสกิลพิเศษของไททัน เช่น When the hero casts a skill, if the hero has buffs..."></textarea>
+                </div>
+
+                <div class="form-field">
+                    <label for="tfTacticalHint">คำแนะนำกลยุทธ์การจัดทีม (ตัวเลือกเสริม)</label>
+                    <input type="text" id="tfTacticalHint" class="search-input" style="padding:8px 12px;" placeholder="เช่น ห้ามเอาตัวติดไฟเผา/ลดเกราะลง เน้นตัวบัฟและปั๊มขวดมานา...">
+                </div>
+
+                <div class="titan-form-grid" style="align-items:center;">
+                    <div class="form-field">
+                        <label for="tfImageFile">อัปโหลดรูปไททัน (หรือระบุ Path รูปด้านขวา)</label>
+                        <input type="file" id="tfImageFile" accept="image/*" class="filter-select" style="padding:6px;" onchange="handleTitanImageUpload(event)">
+                    </div>
+                    <div class="form-field">
+                        <label for="tfImagePath">Path รูปภาพ / ตัวอย่างรูป</label>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <input type="text" id="tfImagePath" oninput="previewTitanImagePath()" class="search-input" style="padding:8px 10px; flex:1;" placeholder="เช่น titans/behemoth.jpg หรือลิงก์รูป https://... (หรือกด Ctrl+V วางรูปได้เลย)">
+                            <img id="tfImagePreview" src="" alt="" style="width:44px; height:44px; border-radius:6px; object-fit:cover; display:none; border:1px solid var(--border-default);">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:6px; padding-top:12px; border-top:1px solid var(--border-default);">
+                    <button type="button" id="btnDeleteSpecialTitan" class="filter-btn" style="display:none; border-color:#ef4444; color:#fca5a5;" onclick="deleteCurrentSpecialTitan()">🗑️ ลบไททันพิเศษตัวนี้</button>
+                    <div style="display:flex; gap:8px; margin-left:auto;">
+                        <button type="button" class="filter-btn" onclick="closeTitanFormModal()">ยกเลิก</button>
+                        <button type="button" class="filter-btn active" onclick="saveSpecialTitanFromModal()">💾 บันทึกข้อมูลไททัน</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- HERO DETAIL MODAL (Supports Base View & Roster Instance View)     -->
+    <!-- ================================================================= -->
+    <div id="heroModal" class="modal-overlay">
+        <div class="modal-card">
+            <button class="modal-close" id="modalCloseBtn">&times;</button>
+
+            <div id="modalVariantTabs" class="modal-variant-tabs" style="display:none;">
+                <button type="button" class="variant-tab-btn active" id="tabBaseForm" onclick="switchModalVariant('base')">
+                    🛡️ ร่างปกติ (Base Form)
+                </button>
+                <button type="button" class="variant-tab-btn" id="tabSSForm" onclick="switchModalVariant('ss')">
+                    ⚡ ร่างพัฒนา (Soul Swap)
+                </button>
+            </div>
+
+            <div class="modal-header">
+                <div id="modalThumbWrap"></div>
+                <div class="modal-header-info">
+                    <h2 id="modalHeroName" class="modal-hero-name"></h2>
+                    <div id="modalHeroTitle" style="color:var(--text-muted); font-size:0.86rem;"></div>
+                    <div id="modalBadges" class="modal-badges"></div>
+                </div>
+            </div>
+
+            <div class="modal-content">
+                <div id="modalRosterInstanceBox" style="display:none;"></div>
+
+                <div class="skill-box">
+                    <div id="modalSkillTitle" class="skill-box-title"></div>
+                    <ul id="modalSkillList" class="skill-desc-list"></ul>
+                </div>
+
+                <div id="modalPassiveContainer" style="display:none;">
+                    <div class="skill-box" style="border-color: rgba(165, 94, 234, 0.4);">
+                        <div id="modalPassiveTitle" class="skill-box-title" style="color:#c084fc;"></div>
+                        <ul id="modalPassiveList" class="skill-desc-list"></ul>
+                    </div>
+                </div>
+
+                <div id="modalDeepLinkWrap" style="display:none; text-align:right; padding-top:4px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VISUAL HERO PICKER MODAL (Tab 4: Enemy / War / Titan Slots)       -->
+    <!-- ================================================================= -->
+    <div id="heroPickerModal" class="modal-overlay">
+        <div class="modal-card picker-modal-card">
+            <button type="button" class="modal-close" id="pickerCloseBtn">&times;</button>
+            <div class="picker-header">
+                <div id="pickerModalTitle" class="picker-title">🎯 เลือกฮีโร่</div>
+                <div class="picker-controls">
+                    <div class="control-row" id="pickerElementBtns">
+                        <button type="button" class="filter-btn active" data-elm="all">🌟 ทั้งหมด</button>
+                        <button type="button" class="filter-btn" data-elm="Fire">🔥 Fire</button>
+                        <button type="button" class="filter-btn" data-elm="Nature">🌿 Nature</button>
+                        <button type="button" class="filter-btn" data-elm="Ice">❄️ Ice</button>
+                        <button type="button" class="filter-btn" data-elm="Dark">🌑 Dark</button>
+                        <button type="button" class="filter-btn" data-elm="Holy">✨ Holy</button>
+                    </div>
+                    <div class="control-row">
+                        <div class="search-wrap">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="pickerSearchInput" class="search-input" placeholder="พิมพ์ชื่อฮีโร่ (ไม่ต้องเป๊ะก็ได้ เช่น helce, odyseus) หรือ ID...">
+                            <button type="button" class="search-clear-btn" aria-label="ล้างคำค้นหา" title="ล้างคำค้นหา">&times;</button>
+                        </div>
+                        <select id="pickerRoleSelect" class="filter-select">
+                            <option value="all">🎯 ทุกบทบาทสกิล</option>
+                            <option value="Heal">💚 Heal</option>
+                            <option value="Def Down">🛡️ Def Down</option>
+                            <option value="EDD">🔥 EDD</option>
+                            <option value="Atk Up">⚔️ Atk Up</option>
+                            <option value="Dispel">✨ Dispel</option>
+                            <option value="Cleanse">💧 Cleanse</option>
+                            <option value="Minion">🐾 Minion</option>
+                            <option value="Mana Control">🚫 Mana Control</option>
+                        </select>
+                        <div id="pickerResultCount" class="counter-badge">0 ตัว</div>
+                    </div>
+                </div>
+            </div>
+            <div class="picker-body">
+                <div id="pickerGrid" class="picker-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <button type="button" id="backToTopBtn" class="back-to-top-btn" aria-label="กลับด้านบน" title="กลับด้านบน">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 19V5"></path>
+            <path d="m5 12 7-7 7 7"></path>
+        </svg>
+    </button>
+
+    <!-- Decoupled Data Layers (Works Offline & on file:// without CORS errors) -->
+    <script src="heroes_base.js"></script>
+    <script src="mechanics_db.js"></script>
+    <script src="hero_insights_db.js"></script>
+    <script src="my_roster_data.js"></script>
+    <script src="titans_db.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
